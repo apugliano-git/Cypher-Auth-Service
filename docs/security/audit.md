@@ -54,7 +54,7 @@ Fresh cleanup verification on 2026-10-10: **52 Java tests, zero failures/errors/
 - Optional LLM disabled/configured behavior, bounded queue, local stub failures/429/5xx/malformed/oversized/trickling responses and deadline cancellation; literal-only GeoIP and non-positive duration handling.
 - Synthetic backup/restore, schema validation/restart and finite stepped/sustained HTTP campaigns with SQL invariants; password-log privacy and absence of the unused Boot development account/Basic access.
 
-Regressions were observed failing before their fixes where feasible; the historical record includes those red/green results. A successful Docker package with `-DskipTests` is not suite evidence. Hosted CI remains unverified locally: `gh` lacks API authentication, while SSH Git access works.
+Regressions were observed failing before their fixes where feasible; the historical record includes those red/green results. A successful Docker package with `-DskipTests` is evidence of the build. The [hosted October 10 run for `80a291a`](https://github.com/apugliano-git/Cypher-Auth-Service/actions/runs/38053534049) reports success for the Maven suite, Python regressions and evidence checks. The checked-in summaries record the local verification and can be read without signing in.
 
 ### Measured local workload
 

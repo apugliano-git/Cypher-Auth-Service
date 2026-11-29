@@ -1,10 +1,21 @@
 # Cypher Auth Service
 
-Cypher is a Java 21 / Spring Boot 4.1.1 authentication service for a controlled local engineering demo. It registers users, verifies passwords with Argon2id, issues RS256 access tokens, publishes a public JWKS and rotates single-use refresh tokens in PostgreSQL.
+Cypher gives backend applications one place to handle sign-in. A client can register a user, sign in and renew a session. Other services can validate RS256 access tokens with Cypher's public JWKS without sharing its signing key. The service runs as a local engineering demo with Java 21, Spring Boot, PostgreSQL and Redis.
 
-It does **not** implement a complete OAuth2/OIDC authorization server: there is no discovery document, authorization-code flow, consent or delegated scopes. JWT/JWKS interoperability does not establish those capabilities. It has not been certified for production or distributed DDoS resistance.
+I built the authentication API and its session lifecycle, including the PostgreSQL transaction that rotates refresh tokens, the Redis attempt limits and the HTTP tests that check those decisions under concurrency and dependency failure. Spring Security, JJWT and Bouncy Castle provide the framework and cryptographic primitives.
 
-See the [security audit and measured scope](docs/security/audit.md), [identity contract](docs/security/identity-contract.md) and [operating procedure](docs/security/operations.md).
+**Recorded result.** The [October 2026 local test summary](docs/security/evidence/final-tests.log) records 52 Java test executions with zero failures, errors or skips. The [sustained workload record](docs/security/evidence/sustained-final.json) contains 240 admitted synthetic requests in 180 seconds at concurrency one, with zero unexpected responses, server errors or timeouts. The tests used disposable local infrastructure. The [workload methodology and recovery checks](docs/security/audit.md#measured-local-workload) describe the scenario and its capacity limits.
+
+[Try the local API](#local-setup) · [Run the tests without a keystore or app setup](#verification)
+
+## Start with the code
+
+| Engineering decision | Implementation | Verification |
+|---|---|---|
+| Consume a refresh token once and keep the session's original expiry | [Refresh transaction](src/main/java/com/augustopugliano/cypher/service/RefreshTokenService.java), [PostgreSQL row lock](src/main/java/com/augustopugliano/cypher/repository/RefreshTokenRepository.java) | [Concurrent refresh over HTTP](src/test/java/com/augustopugliano/cypher/AuthIntegrationTest.java#L181) and [signing failure rollback](src/test/java/com/augustopugliano/cypher/AuthIntegrationTest.java#L253) |
+| Enforce a strict token contract and let consumers verify it with a public key | [JWT service](src/main/java/com/augustopugliano/cypher/service/JwtService.java), [JWKS endpoint](src/main/java/com/augustopugliano/cypher/controller/JwksController.java) | [JWT contract tests](src/test/java/com/augustopugliano/cypher/JwtContractTest.java) and an independent Spring Security/Nimbus verifier in the HTTP suite |
+
+The current scope is a local JWT/JWKS authentication API. Full OAuth2/OIDC flows, production hardening and end-to-end consumer validation are outside that scope. See the [identity contract](docs/security/identity-contract.md), [security audit](docs/security/audit.md) and [operating procedure](docs/security/operations.md).
 
 ## Stack and behavior
 
@@ -35,7 +46,7 @@ POST bodies are capped at 16 KiB, including chunked bodies. Headers are capped a
 
 ## Local setup
 
-Requires Java 21, Python 3 for the bounded test campaign, Docker and Compose. Fixtures generate their own keys and ephemeral databases; they do not use personal infrastructure.
+The Compose demo requires Docker with Compose, `keytool` (from a JDK) and `curl`. Start in a fresh checkout. The build can download images and Maven dependencies. The service can run locally without cloud accounts, API keys or GeoIP data.
 
 1. Copy `.env.example` to `.env`, choose unique `DB_PASSWORD` and `KEYSTORE_PASSWORD`, leave `ANTHROPIC_ENABLED=false` and `ANTHROPIC_API_KEY` empty.
 2. Create a development keystore. The password entered at the prompt must match `.env`; never reuse a personal key:
@@ -51,18 +62,29 @@ chmod 600 .env secrets/cypher-keystore.p12
 ```
 
 3. Optionally obtain a licensed GeoLite2 City database and place it in `secrets/GeoLite2-City.mmdb`. Its absence disables geolocation, not authentication.
-4. Run `APP_UID=$(id -u) docker compose up -d --build`. API binds **127.0.0.1:8080**, PostgreSQL **127.0.0.1:5433**; Redis is internal. The app runs with that UID and reads secrets from a read-only mount. Docker builds exclude local secrets and use the Maven Wrapper. Image tags remain mutable; image scanning/digest pinning are deployment prerequisites.
-5. `curl http://127.0.0.1:8080/.well-known/jwks.json` verifies HTTP/key publication, not all dependency health.
+4. Run `APP_UID=$(id -u) docker compose up -d --build` as a non-root user. The API binds **127.0.0.1:8080**, PostgreSQL **127.0.0.1:5433** and Redis stays internal. The app reads the keystore from a read-only mount. PostgreSQL and Redis are pinned by digest. The application base images use mutable tags.
+5. Once `curl -fsS http://127.0.0.1:8080/.well-known/jwks.json` returns a public RSA key, try a registration against the fresh local database:
+
+```bash
+curl -fsS -o /dev/null -w '%{http_code}\n' \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"reader@example.com","password":"ExampleOnly-2026!"}' \
+  http://127.0.0.1:8080/auth/register
+```
+
+Expect `201` on the first run. The API table shows how to sign in with the same synthetic account. Run `docker compose down` to stop the demo and retain its volume.
 
 Do not delete an existing PostgreSQL volume to upgrade. This remediation requires no schema alteration; `ddl-auto=validate` remains active. Read the operating procedure for retention, backups, key replacement and exposure prerequisites. Compose's database superuser is a local-demo default, not a least-privilege public deployment.
 
 ## Verification
 
+Run the full suite on Linux with Java 21, Python 3 and a local Docker engine accessible to Testcontainers. The workload tests read `/proc`, require more than 2 GiB of available RAM and enforce HTTP and wall-clock deadlines. Run them on an otherwise idle host. The tests generate their own signing keys and start disposable PostgreSQL and Redis containers without Compose setup, a local `.env`, GeoIP files or an Anthropic key.
+
 ```bash
 ./mvnw clean verify
 ```
 
-This runs deterministic JWT/validation/optional-work checks, actual HTTP/PostgreSQL/Redis flows, races, failure recovery, independent Java verification, synthetic backup/restore and a short bounded load campaign with security limits active. Docker socket access and local Mockito instrumentation are required. Reports are generated afresh in `target/surefire-reports/`, `target/security-load.json` and `target/security-sustained.json`. CI runs the same suite and publishes only controlled summaries/metrics; raw reports stay local. Retained audit evidence is compact; intermediate build/test output is not versioned. Hosted CI results have not been verified from this environment.
+This runs JWT, validation and optional-work checks, real HTTP/PostgreSQL/Redis flows, races, failure recovery, independent Java verification, synthetic backup/restore and bounded load tests with attempt limits active. Local Mockito instrumentation is required. Maven writes fresh results to `target/surefire-reports/`, `target/security-load.json` and `target/security-sustained.json`. The [GitHub Actions workflow](.github/workflows/tests.yml) runs the same Java suite and checks the privacy of public evidence. See [hosted runs](https://github.com/apugliano-git/Cypher-Auth-Service/actions/workflows/tests.yml) for commit-specific results.
 
 To repeat only the local campaign:
 
