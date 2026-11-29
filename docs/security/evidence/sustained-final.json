@@ -1,0 +1,2073 @@
+{
+  "mode": "sustained",
+  "budget": {
+    "measurement_seconds": 180,
+    "max_seconds": 210,
+    "concurrency": 1,
+    "cycle_interval_seconds": 3,
+    "http_timeout_seconds": 5,
+    "min_available_mib": 2048,
+    "max_jvm_rss_mib": 2048,
+    "admitted_p95_max_ms": 1000,
+    "stop_on_unexpected_response": true
+  },
+  "configuration": {
+    "rate_limit": 5,
+    "window_minutes": 5,
+    "refresh_ip_limit": 30,
+    "limits_active": true,
+    "sources": "127.0.0.1..60; recovery .100",
+    "llm": "disabled",
+    "jvm_pid": 39923
+  },
+  "measurement_seconds": 180.0,
+  "measured_attempts": 240,
+  "admitted_attempts": 240,
+  "throughput_rps": 1.333,
+  "results": [
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "attempts": 20,
+      "statuses": {
+        "200": 20
+      },
+      "p50_ms": 194.074,
+      "p95_ms": 469.591,
+      "p99_ms": 1916.949,
+      "admitted_p95_ms": 469.591
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "attempts": 20,
+      "statuses": {
+        "401": 20
+      },
+      "p50_ms": 181.704,
+      "p95_ms": 339.34,
+      "p99_ms": 491.737,
+      "admitted_p95_ms": 339.34
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "attempts": 20,
+      "statuses": {
+        "201": 20
+      },
+      "p50_ms": 174.913,
+      "p95_ms": 311.395,
+      "p99_ms": 4435.001,
+      "admitted_p95_ms": 311.395
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "attempts": 20,
+      "statuses": {
+        "200": 20
+      },
+      "p50_ms": 48.811,
+      "p95_ms": 144.026,
+      "p99_ms": 726.435,
+      "admitted_p95_ms": 144.026
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "attempts": 20,
+      "statuses": {
+        "200": 20
+      },
+      "p50_ms": 236.679,
+      "p95_ms": 278.092,
+      "p99_ms": 341.595,
+      "admitted_p95_ms": 278.092
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "attempts": 20,
+      "statuses": {
+        "401": 20
+      },
+      "p50_ms": 216.765,
+      "p95_ms": 327.93,
+      "p99_ms": 342.718,
+      "admitted_p95_ms": 327.93
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "attempts": 20,
+      "statuses": {
+        "201": 20
+      },
+      "p50_ms": 201.697,
+      "p95_ms": 263.954,
+      "p99_ms": 277.567,
+      "admitted_p95_ms": 263.954
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "attempts": 20,
+      "statuses": {
+        "200": 20
+      },
+      "p50_ms": 51.261,
+      "p95_ms": 90.779,
+      "p99_ms": 124.322,
+      "admitted_p95_ms": 90.779
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "attempts": 20,
+      "statuses": {
+        "200": 20
+      },
+      "p50_ms": 229.569,
+      "p95_ms": 264.109,
+      "p99_ms": 290.549,
+      "admitted_p95_ms": 264.109
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "attempts": 20,
+      "statuses": {
+        "401": 20
+      },
+      "p50_ms": 212.931,
+      "p95_ms": 307.955,
+      "p99_ms": 335.45,
+      "admitted_p95_ms": 307.955
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "attempts": 20,
+      "statuses": {
+        "201": 20
+      },
+      "p50_ms": 201.918,
+      "p95_ms": 261.193,
+      "p99_ms": 274.595,
+      "admitted_p95_ms": 261.193
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "attempts": 20,
+      "statuses": {
+        "200": 20
+      },
+      "p50_ms": 50.878,
+      "p95_ms": 96.315,
+      "p99_ms": 100.176,
+      "admitted_p95_ms": 96.315
+    }
+  ],
+  "resources": [
+    {
+      "phase": "before",
+      "elapsed_seconds": 0.0,
+      "jvm_rss_kib": 530604,
+      "available_kib": 8123624,
+      "jvm_cpu_percent": null
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 7.572,
+      "jvm_rss_kib": 545052,
+      "available_kib": 8036700,
+      "jvm_cpu_percent": 229.79
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 8.745,
+      "jvm_rss_kib": 545036,
+      "available_kib": 8029472,
+      "jvm_cpu_percent": 166.31
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 9.854,
+      "jvm_rss_kib": 549036,
+      "available_kib": 8031508,
+      "jvm_cpu_percent": 171.19
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 10.88,
+      "jvm_rss_kib": 549268,
+      "available_kib": 8021136,
+      "jvm_cpu_percent": 117.95
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 13.048,
+      "jvm_rss_kib": 569184,
+      "available_kib": 7892728,
+      "jvm_cpu_percent": 70.11
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 16.136,
+      "jvm_rss_kib": 580512,
+      "available_kib": 7815372,
+      "jvm_cpu_percent": 58.29
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 18.575,
+      "jvm_rss_kib": 581088,
+      "available_kib": 8336408,
+      "jvm_cpu_percent": 34.04
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 21.583,
+      "jvm_rss_kib": 581200,
+      "available_kib": 8337128,
+      "jvm_cpu_percent": 27.26
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 24.54,
+      "jvm_rss_kib": 581284,
+      "available_kib": 8339920,
+      "jvm_cpu_percent": 23.33
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 27.708,
+      "jvm_rss_kib": 581360,
+      "available_kib": 8330120,
+      "jvm_cpu_percent": 45.77
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 30.584,
+      "jvm_rss_kib": 581432,
+      "available_kib": 8348512,
+      "jvm_cpu_percent": 33.38
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 33.641,
+      "jvm_rss_kib": 581496,
+      "available_kib": 8314340,
+      "jvm_cpu_percent": 26.5
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 36.522,
+      "jvm_rss_kib": 581584,
+      "available_kib": 8309296,
+      "jvm_cpu_percent": 25.68
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 39.659,
+      "jvm_rss_kib": 581696,
+      "available_kib": 8321496,
+      "jvm_cpu_percent": 46.22
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 42.546,
+      "jvm_rss_kib": 581740,
+      "available_kib": 8330848,
+      "jvm_cpu_percent": 23.9
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 45.538,
+      "jvm_rss_kib": 588028,
+      "available_kib": 8332856,
+      "jvm_cpu_percent": 27.74
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 48.528,
+      "jvm_rss_kib": 589300,
+      "available_kib": 8333024,
+      "jvm_cpu_percent": 22.75
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 51.692,
+      "jvm_rss_kib": 602204,
+      "available_kib": 8317184,
+      "jvm_cpu_percent": 47.73
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 54.505,
+      "jvm_rss_kib": 602296,
+      "available_kib": 8312172,
+      "jvm_cpu_percent": 23.82
+    },
+    {
+      "phase": "minute-1",
+      "elapsed_seconds": 57.682,
+      "jvm_rss_kib": 602376,
+      "available_kib": 8141112,
+      "jvm_cpu_percent": 35.56
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 60.868,
+      "jvm_rss_kib": 602488,
+      "available_kib": 8106328,
+      "jvm_cpu_percent": 61.84
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 63.643,
+      "jvm_rss_kib": 602568,
+      "available_kib": 8126064,
+      "jvm_cpu_percent": 37.84
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 66.709,
+      "jvm_rss_kib": 602584,
+      "available_kib": 8112088,
+      "jvm_cpu_percent": 25.11
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 69.635,
+      "jvm_rss_kib": 604656,
+      "available_kib": 8121616,
+      "jvm_cpu_percent": 24.95
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 72.978,
+      "jvm_rss_kib": 604684,
+      "available_kib": 7957076,
+      "jvm_cpu_percent": 48.45
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 75.873,
+      "jvm_rss_kib": 604768,
+      "available_kib": 7841392,
+      "jvm_cpu_percent": 31.44
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 78.712,
+      "jvm_rss_kib": 604816,
+      "available_kib": 7813576,
+      "jvm_cpu_percent": 34.52
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 81.649,
+      "jvm_rss_kib": 604884,
+      "available_kib": 7793724,
+      "jvm_cpu_percent": 30.65
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 84.919,
+      "jvm_rss_kib": 604948,
+      "available_kib": 7737512,
+      "jvm_cpu_percent": 51.06
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 87.662,
+      "jvm_rss_kib": 605016,
+      "available_kib": 7727408,
+      "jvm_cpu_percent": 32.81
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 90.679,
+      "jvm_rss_kib": 605064,
+      "available_kib": 7686768,
+      "jvm_cpu_percent": 37.12
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 93.719,
+      "jvm_rss_kib": 605140,
+      "available_kib": 7642392,
+      "jvm_cpu_percent": 29.61
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 96.694,
+      "jvm_rss_kib": 605156,
+      "available_kib": 7612388,
+      "jvm_cpu_percent": 45.71
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 99.666,
+      "jvm_rss_kib": 605160,
+      "available_kib": 7609788,
+      "jvm_cpu_percent": 26.92
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 102.839,
+      "jvm_rss_kib": 605200,
+      "available_kib": 7552632,
+      "jvm_cpu_percent": 30.25
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 105.823,
+      "jvm_rss_kib": 605208,
+      "available_kib": 7469032,
+      "jvm_cpu_percent": 30.5
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 108.908,
+      "jvm_rss_kib": 605264,
+      "available_kib": 7418052,
+      "jvm_cpu_percent": 54.13
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 111.659,
+      "jvm_rss_kib": 605316,
+      "available_kib": 7415236,
+      "jvm_cpu_percent": 29.45
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 114.665,
+      "jvm_rss_kib": 605380,
+      "available_kib": 7422128,
+      "jvm_cpu_percent": 27.27
+    },
+    {
+      "phase": "minute-2",
+      "elapsed_seconds": 117.696,
+      "jvm_rss_kib": 605404,
+      "available_kib": 7402776,
+      "jvm_cpu_percent": 35.97
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 120.851,
+      "jvm_rss_kib": 605424,
+      "available_kib": 7344232,
+      "jvm_cpu_percent": 49.43
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 123.652,
+      "jvm_rss_kib": 605516,
+      "available_kib": 7353060,
+      "jvm_cpu_percent": 32.85
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 126.684,
+      "jvm_rss_kib": 605652,
+      "available_kib": 7335132,
+      "jvm_cpu_percent": 30.34
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 129.727,
+      "jvm_rss_kib": 605664,
+      "available_kib": 7321076,
+      "jvm_cpu_percent": 28.91
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 132.828,
+      "jvm_rss_kib": 605668,
+      "available_kib": 7278500,
+      "jvm_cpu_percent": 52.24
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 135.759,
+      "jvm_rss_kib": 605688,
+      "available_kib": 7242528,
+      "jvm_cpu_percent": 31.74
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 138.755,
+      "jvm_rss_kib": 605700,
+      "available_kib": 7213824,
+      "jvm_cpu_percent": 28.7
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 141.676,
+      "jvm_rss_kib": 605744,
+      "available_kib": 7189108,
+      "jvm_cpu_percent": 29.1
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 144.676,
+      "jvm_rss_kib": 605768,
+      "available_kib": 7157168,
+      "jvm_cpu_percent": 44.0
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 147.711,
+      "jvm_rss_kib": 605784,
+      "available_kib": 7126900,
+      "jvm_cpu_percent": 31.3
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 150.805,
+      "jvm_rss_kib": 605812,
+      "available_kib": 7072920,
+      "jvm_cpu_percent": 28.44
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 153.724,
+      "jvm_rss_kib": 605948,
+      "available_kib": 6888040,
+      "jvm_cpu_percent": 29.12
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 156.847,
+      "jvm_rss_kib": 605980,
+      "available_kib": 6889276,
+      "jvm_cpu_percent": 52.83
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 159.697,
+      "jvm_rss_kib": 605992,
+      "available_kib": 6864976,
+      "jvm_cpu_percent": 26.66
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 162.78,
+      "jvm_rss_kib": 606032,
+      "available_kib": 6764776,
+      "jvm_cpu_percent": 30.5
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 165.735,
+      "jvm_rss_kib": 606048,
+      "available_kib": 6735544,
+      "jvm_cpu_percent": 49.4
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 168.619,
+      "jvm_rss_kib": 606068,
+      "available_kib": 6731396,
+      "jvm_cpu_percent": 29.13
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 171.66,
+      "jvm_rss_kib": 606080,
+      "available_kib": 6740000,
+      "jvm_cpu_percent": 23.02
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 174.772,
+      "jvm_rss_kib": 606088,
+      "available_kib": 6762720,
+      "jvm_cpu_percent": 27.31
+    },
+    {
+      "phase": "minute-3",
+      "elapsed_seconds": 177.807,
+      "jvm_rss_kib": 606100,
+      "available_kib": 6729016,
+      "jvm_cpu_percent": 49.43
+    },
+    {
+      "phase": "end",
+      "elapsed_seconds": 180.002,
+      "jvm_rss_kib": 606100,
+      "available_kib": 6740136,
+      "jvm_cpu_percent": 0.91
+    },
+    {
+      "phase": "recovery",
+      "elapsed_seconds": 185.462,
+      "jvm_rss_kib": 606112,
+      "available_kib": 6765624,
+      "jvm_cpu_percent": 8.97
+    }
+  ],
+  "samples": [
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 4435.001
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 1916.949
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 491.737
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 726.435
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 311.395
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 469.591
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 295.63
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 93.729
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 224.035
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 456.774
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 311.572
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 114.283
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 262.94
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 303.423
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 339.34
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 117.523
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 270.137
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 338.318
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 297.406
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 139.991
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 310.063
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 360.477
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 319.923
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 144.026
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 153.272
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 185.408
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 181.704
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 52.494
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 168.977
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 185.503
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 179.159
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 46.988
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 151.45
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 192.613
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 153.787
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 40.105
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 192.802
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 224.091
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 213.736
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 75.411
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 160.812
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 194.074
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 176.218
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 51.326
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 189.492
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 203.868
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 199.073
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 46.207
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 145.203
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 184.416
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 151.926
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 38.527
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 174.913
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 193.473
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 238.119
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 50.698
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 147.219
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 177.901
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 177.473
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 41.321
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 164.987
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 169.573
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 155.965
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 45.881
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 163.324
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 161.209
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 159.446
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 42.051
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 190.408
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 248.94
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 206.488
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 43.99
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 131.771
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 157.769
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 164.692
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 48.811
+    },
+    {
+      "phase": "minute-1",
+      "operation": "register",
+      "status": 201,
+      "ms": 239.643
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 226.015
+    },
+    {
+      "phase": "minute-1",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 176.383
+    },
+    {
+      "phase": "minute-1",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 38.567
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 175.925
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 341.595
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 301.39
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 47.313
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 183.689
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 236.679
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 179.058
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 41.444
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 206.102
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 195.041
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 247.334
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 58.84
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 218.08
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 213.08
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 159.542
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 42.126
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 263.954
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 278.092
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 342.718
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 90.779
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 277.567
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 262.424
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 249.391
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 78.778
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 249.057
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 208.828
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 196.712
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 55.33
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 201.697
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 224.8
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 176.092
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 44.078
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 245.295
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 245.961
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 301.621
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 124.322
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 201.131
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 226.879
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 181.895
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 50.263
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 175.894
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 229.75
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 223.4
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 48.111
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 238.326
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 256.712
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 177.559
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 44.596
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 193.782
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 166.908
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 273.609
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 57.857
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 186.117
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 234.015
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 191.095
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 52.802
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 256.468
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 251.048
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 257.203
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 72.661
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 228.01
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 259.69
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 255.594
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 78.185
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 224.028
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 273.548
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 327.93
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 80.981
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 177.877
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 240.893
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 192.403
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 45.606
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 198.867
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 224.217
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 189.216
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 51.261
+    },
+    {
+      "phase": "minute-2",
+      "operation": "register",
+      "status": 201,
+      "ms": 179.217
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 247.666
+    },
+    {
+      "phase": "minute-2",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 216.765
+    },
+    {
+      "phase": "minute-2",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 49.989
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 211.672
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 264.109
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 273.62
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 100.176
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 194.988
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 186.765
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 223.227
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 44.403
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 195.339
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 213.263
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 210.619
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 62.636
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 231.134
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 239.768
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 212.931
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 41.515
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 196.684
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 259.49
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 274.008
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 96.315
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 274.595
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 246.784
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 187.855
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 47.614
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 261.193
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 229.814
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 203.544
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 56.021
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 210.186
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 230.773
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 191.388
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 41.429
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 178.247
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 193.062
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 252.634
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 49.797
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 240.155
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 247.786
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 171.843
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 49.108
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 236.813
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 215.768
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 260.127
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 89.527
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 241.069
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 229.569
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 206.409
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 44.285
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 193.02
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 290.549
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 307.955
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 53.766
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 253.261
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 199.033
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 192.44
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 50.878
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 191.6
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 254.123
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 273.2
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 58.828
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 200.113
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 206.76
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 237.607
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 88.813
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 187.703
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 214.604
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 177.346
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 37.785
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 209.766
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 198.261
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 204.91
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 45.031
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 201.918
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 257.477
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 253.557
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 57.079
+    },
+    {
+      "phase": "minute-3",
+      "operation": "register",
+      "status": 201,
+      "ms": 186.629
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 204.055
+    },
+    {
+      "phase": "minute-3",
+      "operation": "login_invalid",
+      "status": 401,
+      "ms": 335.45
+    },
+    {
+      "phase": "minute-3",
+      "operation": "refresh",
+      "status": 200,
+      "ms": 78.865
+    },
+    {
+      "phase": "recovery",
+      "operation": "register",
+      "status": 201,
+      "ms": 242.785
+    },
+    {
+      "phase": "recovery",
+      "operation": "login_valid",
+      "status": 200,
+      "ms": 215.758
+    }
+  ],
+  "unexpected_count": 0,
+  "server_errors_or_timeouts": 0,
+  "wall_seconds": 185.467
+}
