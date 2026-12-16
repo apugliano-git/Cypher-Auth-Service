@@ -13,7 +13,9 @@ public class RequestBoundsFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        response.setHeader("Cache-Control", "no-store");
+        // Public keys are meant to be cached by consumers; everything else may carry credentials.
+        boolean publicKeys = "GET".equals(request.getMethod()) && "/.well-known/jwks.json".equals(request.getRequestURI());
+        response.setHeader("Cache-Control", publicKeys ? "max-age=300, public" : "no-store");
         if (!"POST".equals(request.getMethod())) {
             chain.doFilter(request, response); return;
         }

@@ -667,6 +667,12 @@ public class AuthIntegrationTest {
         userRepository.saveAndFlush(user);
     }
 
+    @Test
+    void publicKeysAreCacheableWhileOtherResponsesAreNot() {
+        assertThat(restTemplate.getForEntity(url("/.well-known/jwks.json"), String.class).getHeaders().get("Cache-Control")).containsExactly("max-age=300, public");
+        assertThat(restTemplate.getForEntity(url("/auth/me"), String.class).getHeaders().getFirst("Cache-Control")).contains("no-store");
+    }
+
     private ResponseEntity<TokenResponse> refresh(CountDownLatch start, String token) {
         try {
             start.await();

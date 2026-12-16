@@ -28,7 +28,7 @@ Java 21, Maven Wrapper 3.9.16, Spring MVC/Security/Data JPA, PostgreSQL 16, Redi
 - Audit success means token issuance/persistence committed, not delivery acknowledged by a client. Admitted failed logins are recorded. 429 requests are represented by rate counters, not per-request SQL audit rows; refresh history is the persisted rotation chain.
 - Impossible-travel detection is advisory: anomalies do not block login or enable MFA. Missing/corrupt GeoIP data or non-positive travel duration means unknown. Audit time uses the server's local zone; run in UTC consistently and preserve the original zone for legacy records.
 - Anthropic explanations are off by default, and also off without a key. Enabling them sends only countries and coarse travel estimates, never credentials/tokens/IP/email. Two workers, a queue of 16, a two-second connect timeout, a five-second cancellable request deadline and response limits bound optional work. Queue saturation drops explanations without failing authentication. LLM text is untrusted and must be escaped by a UI.
-- Authentication uses bearer headers and stateless security; no authentication cookies or open CORS are configured. Token responses use `Cache-Control: no-store`. Invalid protected requests return 401. Dependency failures return 503 and never silently disable limits.
+- Authentication uses bearer headers and stateless security; no authentication cookies or open CORS are configured. Responses use `Cache-Control: no-store`, except the public JWKS, which consumers may cache for five minutes. Invalid protected requests return 401. Dependency failures return 503 and never silently disable limits.
 
 ## API
 
