@@ -9,6 +9,8 @@ import java.security.interfaces.RSAPublicKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.InputStream;
 import java.security.KeyStore;
@@ -16,11 +18,18 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Base64;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
 public class JwtService {
+
+    private static final int CLOCK_SKEW_SECONDS = 30;
+    private static final JsonMapper STRICT_JSON = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
 
     private final PrivateKey privateKey;
     private final PublicKey publicKey;
@@ -55,7 +64,10 @@ public class JwtService {
         if (expirationSeconds < 1 || expirationSeconds > 900 || issuer.isBlank() || audience.isBlank() || keyId.isBlank()) {
             throw new IllegalArgumentException("Invalid JWT configuration");
         }
-        this.issuer = issuer; this.audience = audience; this.keyId = keyId; this.clock = clock;
+        this.issuer = issuer;
+        this.audience = audience;
+        this.keyId = keyId;
+        this.clock = clock;
         this.privateKey = privateKeyEntry.getPrivateKey();
         this.publicKey = privateKeyEntry.getCertificate().getPublicKey();
         this.expirationSeconds = expirationSeconds;
@@ -92,52 +104,76 @@ public class JwtService {
         return "USER".equals(role) || "ANALYST".equals(role);
     }
 
+    /** Returns the claims only if the token meets every rule in docs/security/identity-contract.md. */
     public Claims getClaims(String token) {
         if (token == null || token.length() > 4096) throw new JwtException("Invalid token size");
         String[] parts = token.split("\\.", -1);
         if (parts.length != 3 || parts[0].length() > 2048) throw new JwtException("Invalid JWT format");
         try {
-            var mapper = tools.jackson.databind.json.JsonMapper.builder()
-                    .enable(tools.jackson.core.StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
-            var header = mapper.readValue(java.util.Base64.getUrlDecoder().decode(parts[0]), java.util.Map.class);
-            if (!"RS256".equals(header.get("alg")) || !keyId.equals(header.get("kid")) || header.containsKey("zip")) {
-                throw new JwtException("Invalid JWT header");
-            }
-            var raw = mapper.readValue(java.util.Base64.getUrlDecoder().decode(parts[1]), java.util.Map.class);
-            for (String name : java.util.List.of("iat", "exp", "nbf")) {
-                if ((raw.containsKey(name) || !"nbf".equals(name)) && !(raw.get(name) instanceof Integer || raw.get(name) instanceof Long)) {
-                    throw new JwtException("Numeric date required");
-                }
-            }
-        } catch (IllegalArgumentException e) { throw new JwtException("Invalid JWT header", e); }
+            requireExpectedHeader(decodeJson(parts[0]));
+            requireNumericDates(decodeJson(parts[1]));
+        } catch (IllegalArgumentException e) {
+            throw new JwtException("Invalid JWT header", e);
+        }
+
         var signed = Jwts.parser()
                 .verifyWith(publicKey)
                 .requireIssuer(issuer).requireAudience(audience)
-                .clock(() -> Date.from(clock.instant())).clockSkewSeconds(30)
+                .clock(() -> Date.from(clock.instant())).clockSkewSeconds(CLOCK_SKEW_SECONDS)
                 .build().parseSignedClaims(token);
         Claims claims = signed.getPayload();
         try {
-            if (!keyId.equals(signed.getHeader().getKeyId()) || claims.getSubject() == null
-                    || !UUID.fromString(claims.getSubject()).toString().equals(claims.getSubject())
-                    || !(claims.get("iat") instanceof Number) || !(claims.get("exp") instanceof Number)
-                    || claims.getIssuedAt() == null || claims.getExpiration() == null
-                    || claims.getIssuedAt().toInstant().isAfter(clock.instant().plusSeconds(30))
-                    || !claims.getExpiration().after(claims.getIssuedAt())
-                    || claims.getExpiration().getTime() - claims.getIssuedAt().getTime() > expirationSeconds * 1000L
-                    || claims.get("email", String.class) == null || claims.get("email", String.class).isBlank()
-                    || claims.get("email", String.class).length() > 255
-                    || !allowedRole(claims.get("role", String.class))) {
-                throw new JwtException("Invalid identity claims");
-            }
-            // RFC 7519: reject at the exact expiration + allowed skew boundary.
-            if (!clock.instant().minusSeconds(30).isBefore(claims.getExpiration().toInstant())) {
-                throw new JwtException("Expired token");
-            }
-            if (claims.containsKey("nbf") && (!(claims.get("nbf") instanceof Number)
-                    || claims.getNotBefore().after(claims.getExpiration()))) throw new JwtException("Invalid nbf");
+            if (!keyId.equals(signed.getHeader().getKeyId())) throw new JwtException("Invalid identity claims");
+            requireIdentity(claims);
+            requireValidity(claims);
         } catch (IllegalArgumentException e) {
             throw new JwtException("Invalid identity claims", e);
         }
         return claims;
+    }
+
+    private static Map<?, ?> decodeJson(String part) {
+        return STRICT_JSON.readValue(Base64.getUrlDecoder().decode(part), Map.class);
+    }
+
+    /** Checked before the parser so it never decompresses a payload or tries another algorithm. */
+    private void requireExpectedHeader(Map<?, ?> header) {
+        if (!"RS256".equals(header.get("alg")) || !keyId.equals(header.get("kid")) || header.containsKey("zip")) {
+            throw new JwtException("Invalid JWT header");
+        }
+    }
+
+    /** The parser also accepts dates written as strings; the contract does not. Only nbf is optional. */
+    private static void requireNumericDates(Map<?, ?> claims) {
+        for (String name : List.of("iat", "exp", "nbf")) {
+            if ("nbf".equals(name) && !claims.containsKey(name)) continue;
+            Object value = claims.get(name);
+            if (!(value instanceof Integer || value instanceof Long)) throw new JwtException("Numeric date required");
+        }
+    }
+
+    private static void requireIdentity(Claims claims) {
+        String subject = claims.getSubject();
+        String email = claims.get("email", String.class);
+        if (subject == null || !UUID.fromString(subject).toString().equals(subject)
+                || email == null || email.isBlank() || email.length() > 255
+                || !allowedRole(claims.get("role", String.class))) {
+            throw new JwtException("Invalid identity claims");
+        }
+    }
+
+    private void requireValidity(Claims claims) {
+        Instant now = clock.instant();
+        Instant issuedAt = claims.getIssuedAt().toInstant();
+        Instant expiration = claims.getExpiration().toInstant();
+        if (issuedAt.isAfter(now.plusSeconds(CLOCK_SKEW_SECONDS)) || !expiration.isAfter(issuedAt)
+                || expiration.isAfter(issuedAt.plusSeconds(expirationSeconds))) {
+            throw new JwtException("Invalid identity claims");
+        }
+        // RFC 7519: reject at the exact expiration + allowed skew boundary.
+        if (!now.minusSeconds(CLOCK_SKEW_SECONDS).isBefore(expiration)) throw new JwtException("Expired token");
+        if (claims.getNotBefore() != null && claims.getNotBefore().toInstant().isAfter(expiration)) {
+            throw new JwtException("Invalid nbf");
+        }
     }
 }
