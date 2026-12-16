@@ -10,11 +10,22 @@ services:
       - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server used during first-time setup only listens on the local socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "cypher"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
     restart: unless-stopped
 
   redis:
     image: redis:7@sha256:4fa24486b8bcca8eec45ee0eb166edc674795e53a2b53d1a9ef263eecebaac85
     container_name: cypher_redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
     restart: unless-stopped
 
   cypher:
@@ -25,8 +36,10 @@ services:
     container_name: cypher_app
     user: "${APP_UID:-1000}:${APP_UID:-1000}"
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8080:8080"
     environment:
