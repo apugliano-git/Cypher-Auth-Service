@@ -13,7 +13,7 @@ class RefreshBoundaryTest {
     @Test void exactExpirationIsInvalidWithoutSkew() {
         Instant now = Instant.parse("2026-10-08T12:00:00Z");
         var repo = mock(RefreshTokenRepository.class);
-        var service = new RefreshTokenService(repo, 7, mock(JwtService.class), Clock.fixed(now, ZoneOffset.UTC));
+        var service = new RefreshTokenService(repo, 7, 10, mock(JwtService.class), Clock.fixed(now, ZoneOffset.UTC));
         var token = new RefreshToken(); token.setExpiresAt(now); token.setUser(new User());
         when(repo.findWithLockByTokenHash(service.hashToken("synthetic"))).thenReturn(Optional.of(token));
         assertThatThrownBy(() -> service.processRefresh("synthetic")).isInstanceOf(com.augustopugliano.cypher.exception.TokenRefreshException.class);

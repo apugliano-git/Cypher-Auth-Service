@@ -475,6 +475,37 @@ public class AuthIntegrationTest {
     }
 
     @Test
+    void reusedRefreshTokenRevokesItsWholeSessionButNotOtherSessions() {
+        var register = new RegisterRequest(); register.setEmail("reuse@example.com"); register.setPassword("LongPassword123!");
+        restTemplate.postForEntity(url("/auth/register"), register, String.class);
+        var login = new LoginRequest(); login.setEmail(register.getEmail()); login.setPassword(register.getPassword());
+        String stolen = restTemplate.postForEntity(url("/auth/login"), login, TokenResponse.class).getBody().getRefresh_token();
+        String otherSession = restTemplate.postForEntity(url("/auth/login"), login, TokenResponse.class).getBody().getRefresh_token();
+        var now = new CountDownLatch(0);
+        String second = refresh(now, stolen).getBody().getRefresh_token();
+        String third = refresh(now, second).getBody().getRefresh_token();
+        // Age the rotation beyond the tolerance for parallel requests.
+        new org.springframework.jdbc.core.JdbcTemplate(dataSource).update("UPDATE refresh_tokens SET issued_at = issued_at - INTERVAL '1 minute'");
+
+        assertThat(refresh(now, stolen).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        assertThat(refresh(now, third).getStatusCode()).as("latest token of the compromised session").isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(refresh(now, otherSession).getStatusCode()).as("independent session").isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void immediateRefreshRetryDoesNotRevokeTheSession() {
+        var register = new RegisterRequest(); register.setEmail("retry@example.com"); register.setPassword("LongPassword123!");
+        restTemplate.postForEntity(url("/auth/register"), register, String.class);
+        var login = new LoginRequest(); login.setEmail(register.getEmail()); login.setPassword(register.getPassword());
+        String first = restTemplate.postForEntity(url("/auth/login"), login, TokenResponse.class).getBody().getRefresh_token();
+        var now = new CountDownLatch(0);
+        String second = refresh(now, first).getBody().getRefresh_token();
+        assertThat(refresh(now, first).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(refresh(now, second).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
     void successorDatabaseFailureRollsBackRefreshConsumption() {
         var register = new RegisterRequest(); register.setEmail("refresh-storage@example.com"); register.setPassword("LongPassword123!");
         restTemplate.postForEntity(url("/auth/register"), register, String.class);
