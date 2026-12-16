@@ -9,6 +9,8 @@ import java.util.*;
 
 @Service
 public class LlmExplanationService {
+    private static final String MODEL = "claude-haiku-5-5";
+
     private final java.net.http.HttpClient client;
     private final java.net.URI endpoint;
     private final String apiKey;
@@ -32,7 +34,7 @@ public class LlmExplanationService {
         // Only countries and coarse travel estimates leave the service; no identity, IP or tokens.
         String prompt = String.format(Locale.ROOT, "Explain suspicious travel from %s to %s in %.2f hours at about %.0f km/h in 2 sentences.",
                 anomaly.prevGeo().country(), anomaly.currGeo().country(), anomaly.hours(), Math.round(anomaly.speedKmh() / 100) * 100.0);
-        Map<String,Object> body = Map.of("model", "claude-3-haiku-20240307", "max_tokens", 150,
+        Map<String,Object> body = Map.of("model", MODEL, "max_tokens", 300, "thinking", Map.of("type", "disabled"),
                 "messages", List.of(Map.of("role", "user", "content", prompt)));
         java.util.concurrent.CompletableFuture<java.net.http.HttpResponse<byte[]>> pending = null;
         try {
@@ -44,9 +46,7 @@ public class LlmExplanationService {
             var response = pending.get(5, java.util.concurrent.TimeUnit.SECONDS);
             if (response.statusCode() < 200 || response.statusCode() >= 300) throw new java.io.IOException("LLM unavailable");
             var parsed = mapper.readValue(response.body(), Map.class);
-            if (!(parsed.get("content") instanceof List<?> content) || content.isEmpty()
-                    || !(content.getFirst() instanceof Map<?,?> item) || !(item.get("text") instanceof String text)
-                    || text.isBlank()) throw new java.io.IOException("Invalid LLM response");
+            String text = firstText(parsed);
             String explanation = text.substring(0, Math.min(text.length(), 2000));
             repository.findById(auditLogId).ifPresent(log -> { log.setAnomalyExplanation(explanation); repository.save(log); });
         } catch (Exception e) {
@@ -55,6 +55,17 @@ public class LlmExplanationService {
         } finally {
             if (pending != null && !pending.isDone()) pending.cancel(true);
         }
+    }
+
+    /** Content blocks are selected by type: the first one is not guaranteed to be text. */
+    private static String firstText(Map<?,?> response) throws java.io.IOException {
+        if (!"refusal".equals(response.get("stop_reason")) && response.get("content") instanceof List<?> content) {
+            for (Object block : content) {
+                if (block instanceof Map<?,?> item && "text".equals(item.get("type"))
+                        && item.get("text") instanceof String text && !text.isBlank()) return text;
+            }
+        }
+        throw new java.io.IOException("Invalid LLM response");
     }
 
     private static java.net.http.HttpResponse.BodySubscriber<byte[]> boundedBody() {
