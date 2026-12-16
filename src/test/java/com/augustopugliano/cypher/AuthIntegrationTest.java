@@ -600,6 +600,35 @@ public class AuthIntegrationTest {
         assertThat(userRepository.count()).isZero(); assertThat(loginAuditLogRepository.count()).isZero(); assertThat(refreshTokenRepository.count()).isZero();
     }
 
+    @Test
+    void failedLoginsFromOneIpDoNotLockTheOwnerOut() throws Exception {
+        String valid = credentials("victim@example.com", "LongPassword123!");
+        assertThat(postFrom("127.0.0.2", "/auth/register", valid)).isEqualTo(201);
+        for (int i = 0; i < 6; i++) {
+            assertThat(postFrom("127.0.0.3", "/auth/login", credentials("victim@example.com", "wrong"))).isEqualTo(i < 5 ? 401 : 429);
+        }
+        assertThat(postFrom("127.0.0.2", "/auth/login", valid)).isEqualTo(200);
+    }
+
+    @Test
+    void distributedLoginAttemptsStillHitTheAccountBudget() throws Exception {
+        String wrong = credentials("distributed@example.com", "wrong");
+        for (int i = 0; i < 50; i++) assertThat(postFrom("127.0.1." + (i / 5 + 1), "/auth/login", wrong)).isEqualTo(401);
+        assertThat(postFrom("127.0.1.200", "/auth/login", wrong)).isEqualTo(429);
+    }
+
+    private static String credentials(String email, String password) {
+        return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
+    }
+
+    private int postFrom(String sourceIp, String path, String json) throws Exception {
+        try (var client = java.net.http.HttpClient.newBuilder().localAddress(java.net.InetAddress.getByName(sourceIp)).build()) {
+            var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + path))
+                    .header("Content-Type", "application/json").POST(java.net.http.HttpRequest.BodyPublishers.ofString(json)).build();
+            return client.send(request, java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode();
+        }
+    }
+
     private ResponseEntity<TokenResponse> refresh(CountDownLatch start, String token) {
         try {
             start.await();

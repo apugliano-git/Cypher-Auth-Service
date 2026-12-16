@@ -27,6 +27,7 @@ public class LoginService {
     private final AnomalyDetectionService anomalyDetectionService;
     private final LlmExplanationService llmExplanationService;
     private final int maxAttempts;
+    private final int maxAccountAttempts;
     private final String dummyPasswordHash;
     private final org.springframework.transaction.support.TransactionTemplate transaction;
 
@@ -40,6 +41,7 @@ public class LoginService {
             AnomalyDetectionService anomalyDetectionService,
             LlmExplanationService llmExplanationService,
             @Value("${cypher.rate-limit.max-attempts}") int maxAttempts,
+            @Value("${cypher.rate-limit.max-account-attempts}") int maxAccountAttempts,
             org.springframework.transaction.PlatformTransactionManager transactionManager) {
         this.transaction = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
         this.userRepository = userRepository;
@@ -51,7 +53,9 @@ public class LoginService {
         this.loginAuditLogRepository = loginAuditLogRepository;
         this.anomalyDetectionService = anomalyDetectionService;
         this.llmExplanationService = llmExplanationService;
+        if (maxAttempts < 1 || maxAccountAttempts < maxAttempts) throw new IllegalArgumentException("Invalid rate limit attempts");
         this.maxAttempts = maxAttempts;
+        this.maxAccountAttempts = maxAccountAttempts;
     }
 
     public TokenResponse performLogin(LoginRequest request, String ipAddress, String userAgent) {
@@ -61,8 +65,9 @@ public class LoginService {
         if (ipAttempts > maxAttempts) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded");
         }
+        // Higher than the per-IP budget so one source cannot lock the owner out of the account.
         long emailAttempts = rateLimitService.checkAndIncrement("login_account:", email);
-        if (emailAttempts > maxAttempts) {
+        if (emailAttempts > maxAccountAttempts) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded");
         }
 
