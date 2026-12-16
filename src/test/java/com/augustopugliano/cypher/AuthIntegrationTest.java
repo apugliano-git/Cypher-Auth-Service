@@ -629,6 +629,16 @@ public class AuthIntegrationTest {
         }
     }
 
+    @Test
+    void malformedUnicodeIsABadRequestInsteadOfAServerError() throws Exception {
+        String loneSurrogate = "\\ud800";
+        assertThat(postFrom("127.0.0.1", "/auth/register", credentials("unicode@example.com", "LongPassword" + loneSurrogate + "x"))).isEqualTo(400);
+        assertThat(postFrom("127.0.0.1", "/auth/login", credentials("unicode@example.com", "LongPassword" + loneSurrogate + "x"))).isEqualTo(400);
+        assertThat(postFrom("127.0.0.1", "/auth/register", credentials(loneSurrogate + "@example.com", "LongPassword123!"))).isEqualTo(400);
+        assertThat(userRepository.count()).isZero();
+        assertThat(postFrom("127.0.0.1", "/auth/register", credentials("unicode@example.com", "LongPassword\\ud83d\\udd11"))).as("valid emoji").isEqualTo(201);
+    }
+
     private ResponseEntity<TokenResponse> refresh(CountDownLatch start, String token) {
         try {
             start.await();
