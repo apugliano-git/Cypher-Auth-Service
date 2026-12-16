@@ -6,7 +6,6 @@ import com.augustopugliano.cypher.dto.TokenResponse;
 import com.augustopugliano.cypher.model.LoginAuditLog;
 import com.augustopugliano.cypher.model.User;
 import com.augustopugliano.cypher.repository.LoginAuditLogRepository;
-import com.augustopugliano.cypher.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,7 +17,7 @@ import java.util.Optional;
 @Service
 public class LoginService {
 
-    private final UserRepository userRepository;
+    private final UserService userService;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder passwordEncoder;
@@ -32,7 +31,7 @@ public class LoginService {
     private final org.springframework.transaction.support.TransactionTemplate transaction;
 
     public LoginService(
-            UserRepository userRepository,
+            UserService userService,
             JwtService jwtService,
             RefreshTokenService refreshTokenService,
             PasswordEncoder passwordEncoder,
@@ -44,7 +43,7 @@ public class LoginService {
             @Value("${cypher.rate-limit.max-account-attempts}") int maxAccountAttempts,
             org.springframework.transaction.PlatformTransactionManager transactionManager) {
         this.transaction = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
-        this.userRepository = userRepository;
+        this.userService = userService;
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
         this.passwordEncoder = passwordEncoder;
@@ -66,12 +65,12 @@ public class LoginService {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded");
         }
         // Higher than the per-IP budget so one source cannot lock the owner out of the account.
-        long emailAttempts = rateLimitService.checkAndIncrement("login_account:", email);
+        long emailAttempts = rateLimitService.checkAndIncrement("login_account:", UserService.normalizeEmail(email));
         if (emailAttempts > maxAccountAttempts) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded");
         }
 
-        Optional<User> optionalUser = userRepository.findByEmail(email);
+        Optional<User> optionalUser = userService.findForLogin(email);
 
         LoginAuditLog auditLog = new LoginAuditLog();
         auditLog.setIpAddress(ipAddress);

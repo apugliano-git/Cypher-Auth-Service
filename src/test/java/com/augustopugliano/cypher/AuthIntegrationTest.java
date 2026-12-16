@@ -639,6 +639,34 @@ public class AuthIntegrationTest {
         assertThat(postFrom("127.0.0.1", "/auth/register", credentials("unicode@example.com", "LongPassword\\ud83d\\udd11"))).as("valid emoji").isEqualTo(201);
     }
 
+    @Test
+    void emailIdentityIgnoresCase() throws Exception {
+        assertThat(postFrom("127.0.0.1", "/auth/register", credentials("Ana@Example.com", "LongPassword123!"))).isEqualTo(201);
+        assertThat(postFrom("127.0.0.1", "/auth/register", credentials("ana@example.com", "LongPassword123!"))).isEqualTo(409);
+        assertThat(userRepository.findByEmail("ana@example.com")).isPresent();
+        assertThat(postFrom("127.0.0.1", "/auth/login", credentials("ANA@example.COM", "LongPassword123!"))).isEqualTo(200);
+        assertThat(redisTemplate.opsForValue().get("login_account:ana@example.com")).isEqualTo("1");
+    }
+
+    @Test
+    void accountsStoredWithMixedCaseBeforeNormalizationCanStillLogIn() throws Exception {
+        saveLegacyUser("Single@Example.com", "SinglePassword123!");
+        assertThat(postFrom("127.0.0.1", "/auth/login", credentials("single@example.com", "SinglePassword123!"))).isEqualTo(200);
+        assertThat(postFrom("127.0.0.1", "/auth/register", credentials("single@example.com", "LongPassword123!"))).isEqualTo(409);
+
+        // Two old accounts that differ only in case are never merged: only the exact spelling selects one.
+        saveLegacyUser("Twin@Example.com", "UpperPassword123!"); saveLegacyUser("twin@example.com", "LowerPassword123!");
+        assertThat(postFrom("127.0.0.2", "/auth/login", credentials("Twin@Example.com", "UpperPassword123!"))).isEqualTo(200);
+        assertThat(postFrom("127.0.0.2", "/auth/login", credentials("twin@example.com", "LowerPassword123!"))).isEqualTo(200);
+        assertThat(postFrom("127.0.0.2", "/auth/login", credentials("TWIN@example.com", "UpperPassword123!"))).isEqualTo(401);
+    }
+
+    @Autowired private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private void saveLegacyUser(String email, String password) {
+        var user = new User(); user.setEmail(email); user.setPasswordHash(passwordEncoder.encode(password));
+        userRepository.saveAndFlush(user);
+    }
+
     private ResponseEntity<TokenResponse> refresh(CountDownLatch start, String token) {
         try {
             start.await();

@@ -21,7 +21,7 @@ The current scope is a local JWT/JWKS authentication API. Full OAuth2/OIDC flows
 
 Java 21, Maven Wrapper 3.9.16, Spring MVC/Security/Data JPA, PostgreSQL 16, Redis 7, JJWT 0.12.5, Bouncy Castle 1.86; test consumers use Spring Security/Nimbus. The POM is authoritative. Tomcat and Jackson patch overrides are explained in the audit.
 
-- Registration accepts validated emails up to 255 characters and passwords of 12–128 Java characters. Login accepts existing passwords of 1–128 characters. Passwords are never trimmed or normalized. Email identity is exact and case-sensitive; no accounts are merged.
+- Registration accepts validated emails up to 255 characters and passwords of 12–128 Java characters. Login accepts existing passwords of 1–128 characters. Passwords are never trimmed or normalized. Email identity ignores case: new accounts are stored in lowercase. Older accounts stored with mixed case keep working and are never merged; if two differ only in case, each one signs in with its exact stored spelling.
 - Argon2id uses 19 MiB memory, two iterations, parallelism one, 16-byte salt and 32-byte hash. Missing accounts also perform one dummy comparison; this mitigates a large timing difference without proving indistinguishability.
 - Redis implements an **atomic fixed window from the first attempt**, not a sliding window. Login allows five attempts per IP and 50 per email across all IPs in five minutes, so a single source cannot lock an account (ten or more still can); registration five per IP; refresh 30 per IP. Successful login does not reset the budget. Shared NAT/proxy clients share an IP budget. A window boundary can allow twice the budget over a short interval.
 - Access tokens last 900 seconds. Refresh sessions have a seven-day absolute expiry; successors inherit the original expiry. PostgreSQL locks enforce single consumption. Replaying a consumed token more than ten seconds after its rotation also revokes that session's live token; other sessions of the user stay active. Earlier replays count as client retries and are only rejected. There is no logout/admin/session cap endpoint. Revoking refresh does not revoke existing access tokens.
@@ -74,7 +74,7 @@ curl -fsS -o /dev/null -w '%{http_code}\n' \
 
 Expect `201` on the first run. The API table shows how to sign in with the same synthetic account. Run `docker compose down` to stop the demo and retain its volume.
 
-Do not delete an existing PostgreSQL volume to upgrade. This remediation requires no schema alteration; `ddl-auto=validate` remains active. Read the operating procedure for retention, backups, key replacement and exposure prerequisites. Compose's database superuser is a local-demo default, not a least-privilege public deployment.
+Do not delete an existing PostgreSQL volume to upgrade. The schema script only adds a non-unique index on `lower(email)`; `ddl-auto=validate` remains active. Read the operating procedure for retention, backups, key replacement and exposure prerequisites. Compose's database superuser is a local-demo default, not a least-privilege public deployment.
 
 ## Verification
 

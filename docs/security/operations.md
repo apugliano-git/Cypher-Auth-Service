@@ -31,6 +31,14 @@ pg_restore --exit-on-error --dbname="$CYPHER_RESTORE_URL" /secure/path/cypher.du
 
 Use a fresh restore database and test login/JWKS/refresh with retained trusted keys; never restore over a personal database as a test. Preserve/restrict the keystore independently: DB restore alone cannot reproduce signatures. Avoid passwords in URLs/process arguments; use PostgreSQL's secure service/passfile mechanism in actual operation.
 
+### Accounts that differ only in email case
+
+Emails are now stored in lowercase, and existing rows are not rewritten. List old accounts that collide before deciding manually which one to keep; do not merge them automatically, because each may belong to a different person:
+
+```sql
+SELECT lower(email), count(*) FROM users GROUP BY lower(email) HAVING count(*) > 1;
+```
+
 ## Retention and session growth
 
 There is no automatic destructive purge or session-management API. Login creates sessions; fixed limits bound per-source work, not lifetime/global database growth. Monitor database/audit size and free disk. Before public operation, the owner must set retention and incident-evidence policy; a reasonable demo proposal is 30 days of audit plus expired/revoked rotation records retained for at least the incident window. This is a proposal, not an accepted risk or active job.
