@@ -114,7 +114,7 @@ public class AuthIntegrationTest {
     void shouldRegisterUserSuccessfully() {
         RegisterRequest request = new RegisterRequest();
         request.setEmail("john@example.com");
-        request.setPassword("Password123!");
+        request.setPassword("LongPassword123!");
 
         ResponseEntity<Void> response = restTemplate.postForEntity(url("/auth/register"), request, Void.class);
 
@@ -128,13 +128,13 @@ public class AuthIntegrationTest {
         // First register
         RegisterRequest registerReq = new RegisterRequest();
         registerReq.setEmail("jane@example.com");
-        registerReq.setPassword("Password123!");
+        registerReq.setPassword("LongPassword123!");
         restTemplate.postForEntity(url("/auth/register"), registerReq, Void.class);
 
         // Then login
         LoginRequest loginRequest = new LoginRequest();
         loginRequest.setEmail("jane@example.com");
-        loginRequest.setPassword("Password123!");
+        loginRequest.setPassword("LongPassword123!");
         ResponseEntity<TokenResponse> response = restTemplate.postForEntity(url("/auth/login"), loginRequest, TokenResponse.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);

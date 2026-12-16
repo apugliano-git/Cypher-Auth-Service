@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+@NotObviousPassword
 public class RegisterRequest {
 
     @NotBlank(message = "Email is required")
