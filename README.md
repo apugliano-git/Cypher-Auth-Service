@@ -4,7 +4,7 @@ Cypher gives backend applications one place to handle sign-in. A client can regi
 
 I built the authentication API and its session lifecycle, including the PostgreSQL transaction that rotates refresh tokens, the Redis attempt limits and the HTTP tests that check those decisions under concurrency and dependency failure. Spring Security, JJWT and Bouncy Castle provide the framework and cryptographic primitives.
 
-**Recorded result.** The [October 2026 local test summary](docs/security/evidence/final-tests.log) records 52 Java test executions with zero failures, errors or skips. The [sustained workload record](docs/security/evidence/sustained-final.json) contains 240 admitted synthetic requests in 180 seconds at concurrency one, with zero unexpected responses, server errors or timeouts. The tests used disposable local infrastructure. The [workload methodology and recovery checks](docs/security/audit.md#measured-local-workload) describe the scenario and its capacity limits.
+**Recorded result.** The current suite has 61 Java test executions; the [hosted run for `2207d4d`](https://github.com/apugliano-git/Cypher-Auth-Service/actions/runs/49939457539) passed on 2026-12-16. The [October 2026 local test summary](docs/security/evidence/final-tests.log) records the 52 that existed then. The October [sustained workload record](docs/security/evidence/sustained-final.json) contains 240 admitted synthetic requests in 180 seconds at concurrency one, with zero unexpected responses, server errors or timeouts. The tests used disposable local infrastructure. The [workload methodology and recovery checks](docs/security/audit.md#measured-local-workload) describe the scenario and its capacity limits.
 
 [Try the local API](#local-setup) · [Run the tests without a keystore or app setup](#verification)
 
@@ -12,7 +12,7 @@ I built the authentication API and its session lifecycle, including the PostgreS
 
 | Engineering decision | Implementation | Verification |
 |---|---|---|
-| Consume a refresh token once and keep the session's original expiry | [Refresh transaction](src/main/java/com/augustopugliano/cypher/service/RefreshTokenService.java), [PostgreSQL row lock](src/main/java/com/augustopugliano/cypher/repository/RefreshTokenRepository.java) | [Concurrent refresh over HTTP](src/test/java/com/augustopugliano/cypher/AuthIntegrationTest.java#L181) and [signing failure rollback](src/test/java/com/augustopugliano/cypher/AuthIntegrationTest.java#L253) |
+| Consume a refresh token once and keep the session's original expiry | [Refresh transaction](src/main/java/com/augustopugliano/cypher/service/RefreshTokenService.java), [PostgreSQL row lock](src/main/java/com/augustopugliano/cypher/repository/RefreshTokenRepository.java) | [Concurrent refresh over HTTP](src/test/java/com/augustopugliano/cypher/AuthIntegrationTest.java#L181), [reuse revokes the session](src/test/java/com/augustopugliano/cypher/AuthIntegrationTest.java#L478) and [signing failure rollback](src/test/java/com/augustopugliano/cypher/AuthIntegrationTest.java#L253) |
 | Enforce a strict token contract and let consumers verify it with a public key | [JWT service](src/main/java/com/augustopugliano/cypher/service/JwtService.java), [JWKS endpoint](src/main/java/com/augustopugliano/cypher/controller/JwksController.java) | [JWT contract tests](src/test/java/com/augustopugliano/cypher/JwtContractTest.java) and an independent Spring Security/Nimbus verifier in the HTTP suite |
 
 The current scope is a local JWT/JWKS authentication API. Full OAuth2/OIDC flows, production hardening and end-to-end consumer validation are outside that scope. See the [identity contract](docs/security/identity-contract.md), [security audit](docs/security/audit.md) and [operating procedure](docs/security/operations.md).
@@ -40,9 +40,17 @@ Java 21, Maven Wrapper 3.9.16, Spring MVC/Security/Data JPA, PostgreSQL 16, Redi
 | GET `/auth/me` | Bearer token; returns only `id`, `email`, `role` | 200, 401 |
 | GET `/.well-known/jwks.json` | Active public RSA key | 200 |
 
-Registration intentionally exposes an exact-email conflict via 409. Login failures do not distinguish missing accounts from incorrect passwords in their status/body. JWT roles are exactly `USER`/`ANALYST`; registration always creates `USER`, with analyst provision described in the identity contract. No granular role-protected endpoint exists, so a positive/negative role authorization (403) contract is not claimed.
+Registration intentionally exposes an existing email (ignoring case) via 409. Login failures do not distinguish missing accounts from incorrect passwords in their status/body. JWT roles are exactly `USER`/`ANALYST`; registration always creates `USER`, with analyst provision described in the identity contract. No granular role-protected endpoint exists, so a positive/negative role authorization (403) contract is not claimed.
 
 POST bodies are capped at 16 KiB, including chunked bodies. Headers are capped at 8 KiB and bearer tokens at 4096 characters. Invalid payloads are rejected before Argon2/DB work. Header/address information from `Forwarded` or `X-Forwarded-For` is ignored; only the socket peer is counted. A trusted proxy deployment requires explicit separate configuration and verification (see contract).
+
+## Pending
+
+- **Logout:** no endpoint ends a session before its refresh token expires.
+- **PostgreSQL user:** the app connects as the `postgres` superuser instead of a restricted role.
+- **Unpinned versions:** the `Dockerfile` base images and the GitHub Actions use mutable tags.
+
+The [audit](docs/security/audit.md#pending-work) describes the risk and expected change for each one.
 
 ## Local setup
 

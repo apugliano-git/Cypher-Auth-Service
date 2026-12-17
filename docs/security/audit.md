@@ -1,12 +1,12 @@
 # Cypher security audit
 
-Updated 2026-10-10 after review/cleanup of published commits `16b3084` and `a86967a`. Scope: Cypher only, synthetic local fixtures and loopback demo. No production certification, paid LLM calls, real credential rotation, consumer modifications or deployment.
+Updated 2026-12-16 with a [follow-up review](#december-2026-follow-up) and the [pending work](#pending-work). The rest of this document records the October 2026 audit, last revised 2026-10-10 after review/cleanup of published commits `16b3084` and `a86967a`. Scope: Cypher only, synthetic local fixtures and loopback demo. No production certification, paid LLM calls, real credential rotation, consumer modifications or deployment.
 
 ## Baseline and scope
 
 The audit started from clean commit `0392710105a86abf4873aaafab83076d1e42110a`. The first restricted run failed on Docker access; the elevated baseline executed **6 tests, zero failures/errors/skips**. Recorded stack: Java 21.0.3, Maven Wrapper 3.9.16, Boot 4.1.1, PostgreSQL 16 and Redis 7. Historical failures and successive regressions are retained as value-free [verification records](evidence/verification-history.json); these are summaries of the sanitized `a86967a` snapshot, not new runs. Git retains that snapshot for review.
 
-Untrusted HTTP clients submit credentials, bearer/refresh tokens and metadata. A valid user can consume resources; a stolen-token holder can replay tokens. Password hashes, signing key, identity/role, refresh continuity and audit evidence are assets. DB/Redis/local keystore are trusted infrastructure; geolocation and optional LLM data cannot authorize a request. Email identity remains exact and case-sensitive; no automatic merging or migration.
+Untrusted HTTP clients submit credentials, bearer/refresh tokens and metadata. A valid user can consume resources; a stolen-token holder can replay tokens. Password hashes, signing key, identity/role, refresh continuity and audit evidence are assets. DB/Redis/local keystore are trusted infrastructure; geolocation and optional LLM data cannot authorize a request. Email identity ignores case since December 2026 (C22); existing accounts are never merged or migrated automatically.
 
 POST register/login/refresh → request bounds/validation → controller → services → PostgreSQL/Redis. GET me → bearer validation → identity DTO. GET JWKS → local public key only. GeoIP is local; explanations are optional external HTTP. No cookie authentication or public administration API.
 
@@ -35,6 +35,32 @@ Severity reflects actual prerequisites/impact. No unsigned-token bypass or publi
 | C18 | Medium / C | FIXED; verification complete | Raw test logs published at commit 16b3084 contained generated Boot passwords and rejected synthetic credentials; the previous pattern scan missed these formats | Sanitize 24 credential-bearing log lines, exclude unused Boot user, regression for no default user/Basic access, tested evidence guard and gated/sanitized CI output; previous Git history remains |
 | C13 | Operational / A,I | REQUIRED BEFORE EXPOSURE | No automatic retention/session cap; DB superuser local default; single signing key; legacy local-zone audit timestamps; proxy/NAT shared budgets | Procedures and explicit prerequisites in operations/identity contract. No purge, admin subsystem or silent timestamp/account migration added |
 
+## December 2026 follow-up
+
+A second review on 2026-12-16 reproduced the first five findings below over HTTP against disposable containers before fixing them. Each behavior fix has its own commit.
+
+| ID | Priority / CIA | State | Root evidence / impact | Fix and regression |
+|---|---|---|---|---|
+| C19 | Medium / C,I | FIXED | Replaying a consumed refresh token returned 401 but left its successor usable, so a thief who rotated first kept the session for up to seven days | Reuse more than ten seconds after rotation revokes the live token of that session; earlier reuse counts as a client retry. `reusedRefreshTokenRevokesItsWholeSessionButNotOtherSessions` |
+| C20 | Medium / A | FIXED; residual risk | The per-email login budget equalled the per-IP budget, so five wrong passwords from one address locked the owner out | Per-email budget raised to 50 per window across all IPs; each IP keeps five. Ten or more addresses can still exhaust it. `failedLoginsFromOneIpDoNotLockTheOwnerOut` |
+| C21 | Low / A | FIXED | An unpaired Unicode surrogate in a password made Argon2 throw (500); in an email it was accepted | Field validation returns 400 before hashing. `malformedUnicodeIsABadRequestInsteadOfAServerError` |
+| C22 | Low / I | FIXED | Emails differing only in case created separate accounts | New emails stored in lowercase, lookups ignore case, old colliding accounts need their exact spelling. `emailIdentityIgnoresCase` |
+| C23 | Low / C | FIXED | Only password length was checked; sequences or the account's own email were accepted | Sequences, repeated blocks, decorated common words and passwords containing the email are rejected on registration. This is a short built-in list, not a breached-password check. `rejectsObviousPasswordsOnRegistrationOnly` |
+| C24 | Low / A | FIXED; not tested against the real API | The optional explanation used a model retired on 2026-04-20, so every call failed | Current model, text selected by block type, refusals discarded; local stub only. `LlmIsolationTest` |
+| C25 | Low / A | FIXED | The global `no-store` header also prevented consumers from caching the public JWKS | JWKS cacheable for five minutes; everything else keeps `no-store`. `publicKeysAreCacheableWhileOtherResponsesAreNot` |
+| C26 | Low / A | FIXED | Compose could start the app before PostgreSQL was ready (found by review, not reproduced) | Health checks and `service_healthy` conditions; checked with a disposable stack, not by the Java suite |
+
+JWT validation was also split into named steps; the previous and new versions gave the same result for 16,212 generated tokens. At code commit `2207d4d` the suite has **61 Java tests, zero failures/errors/skips**, and the same commit passed the [hosted run](https://github.com/apugliano-git/Cypher-Auth-Service/actions/runs/49939457539). The OSV query was repeated on 2026-12-16 with the same 164 Maven coordinates and zero matches. Container images were not rescanned.
+
+## Pending work
+
+Known and not implemented. None blocks the local demo; all three should be closed before any public exposure.
+
+| ID | Pending | Current behavior / risk | Expected change |
+|---|---|---|---|
+| P01 | Logout | No endpoint ends a session. A refresh token stays valid until it expires (seven days) or is reused after rotation | Authenticated endpoint that revokes the presented session, with tests for other sessions staying active |
+| P02 | Restricted PostgreSQL user | The app connects as the `postgres` superuser, so a compromised app controls the whole database server | Separate role limited to the Cypher tables; schema provisioning under another role |
+| P03 | Unpinned versions | The `Dockerfile` base images and the GitHub Actions use mutable tags, so the same commit can build with different contents. Compose PostgreSQL and Redis are already pinned by digest | Pin base images by digest and Actions by commit SHA, with a procedure to update them |
 
 ## Verification and reproducibility
 
@@ -46,7 +72,7 @@ python3 -m unittest discover -s scripts/security -p test_evidence.py
 python3 scripts/security/evidence.py docs/security/evidence
 ```
 
-Fresh cleanup verification on 2026-10-10: **52 Java tests, zero failures/errors/skips; seven Python regressions PASS; evidence privacy check PASS** ([test summaries](evidence/final-tests.log)). The fixture directory observed during this run was absent after the test JVM exited. All eight Java source files under `src/test` are active tests or the shared synthetic-key fixture; the four scripts are used by tests, CI or documented reproduction. The tests cover:
+October cleanup verification on 2026-10-10: **52 Java tests, zero failures/errors/skips; seven Python regressions PASS; evidence privacy check PASS** ([test summaries](evidence/final-tests.log)). The fixture directory observed during this run was absent after the test JVM exited. All eight Java source files under `src/test` are active tests or the shared synthetic-key fixture; the four scripts are used by tests, CI or documented reproduction. The tests cover:
 
 - JWT roles/mandatory claims/RS256/signature/kid/skew and malformed/oversized/compressed tokens; public registration ignores injected roles; HTTP USER/ANALYST login/refresh/me; independent Spring/Nimbus verification using served JWKS.
 - Five-way duplicate registration (one 201, remaining 409); eight-way refresh races repeated three times (one 200, remaining 401), persisted hashes/revocation/lineage/absolute expiry; replay, exact expiration, signer/constraint/audit failure rollback and restart continuity.
@@ -96,7 +122,7 @@ Old commits and possible previous CI logs/artifacts remain accessible; branch cl
 | CP5 | PASS local | Actual final suite/campaign, restore/restart, scans/classification; hosted CI/public runtime not claimed |
 | CP6 | PASS synthetic local stage | Own fixes traced; C08 owner verification and public/consumer prerequisites remain open |
 
-**Verdict:** suitable for a finite isolated synthetic local demo within the measured budget. Historical/real credentials remain **BLOCKED on owner verification**; no favorable public/production or complete ecosystem integration claim. Next consumer work is Ratchet/.NET/Keystone validation as specified in the [identity contract](identity-contract.md). Public TLS/proxy trust, restricted DB role, retention/storage, key distribution/rotation and current patched runtime still require implementation/owner decisions.
+**Verdict (October 2026, unchanged by the December follow-up):** suitable for a finite isolated synthetic local demo within the measured budget. Historical/real credentials remain **BLOCKED on owner verification**; no favorable public/production or complete ecosystem integration claim. Next consumer work is Ratchet/.NET/Keystone validation as specified in the [identity contract](identity-contract.md). Public TLS/proxy trust, restricted DB role (P02), retention/storage, key distribution/rotation and current patched runtime still require implementation/owner decisions.
 
 ### Supporting standards and official sources (consulted 2026-10-08)
 
@@ -114,7 +140,7 @@ Evidence: [final dependency tree](evidence/dependencies-final.txt) and [final OS
 
 JWT adversaries are bounded deterministic cases plus a small malformed HTTP campaign, not exhaustive fuzzing. Unit tests cover numeric types, exact expiration/skew, missing/wrong claims, unsigned/altered/other-key/algorithm, compressed/duplicate headers, large inputs, URLs not controlling trust, invalid keystore config. There is no demonstrated role-protected 403 route (N/A); no browser UI/cookies/CORS added. Access ownership is the signed UUID, and HTTP me fields are constrained.
 
-Real PostgreSQL/Redis tests cover registration/login/me/JWKS/refresh, hash-only rotation state, three 8-way refresh races, 5-way duplicate registration, signer/login-audit rollback, Redis pause/recovery and PostgreSQL exclusive-lock timeout/recovery. This does not prove every failure mode (e.g. a network partition mid-commit), process-crash durability or unlimited availability. Refresh replay only rejects old credentials; loss after commit requires reauthentication. Account budgets across multiple admitted IPs remain an abuse/availability trade-off.
+Real PostgreSQL/Redis tests cover registration/login/me/JWKS/refresh, hash-only rotation state, three 8-way refresh races, 5-way duplicate registration, signer/login-audit rollback, Redis pause/recovery and PostgreSQL exclusive-lock timeout/recovery. This does not prove every failure mode (e.g. a network partition mid-commit), process-crash durability or unlimited availability. Late refresh replay also revokes the live token of that session (C19), but theft goes unnoticed until a consumed token is presented; loss after commit requires reauthentication. Account budgets across multiple admitted IPs remain an abuse/availability trade-off.
 
 Optional LLM is tested solely with local controlled responses, including actual drip cancellation; no Anthropic call or spend. GeoIP tests use missing/corrupt data and mocked coordinates; licensed MaxMind accuracy/live coverage is not validated. Audit data and LLM text remain sensitive/untrusted; timestamp-zone limitations and retention are operator decisions. No notification/MFA/theft-detection completeness is claimed.
 
@@ -126,13 +152,13 @@ The final commit and retained verification records identify the reviewed source.
 
 | Findings | Source / regression location |
 |---|---|
-| C01 | `src/main/java/com/augustopugliano/cypher/service/JwtService.java:95`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
+| C01 | `src/main/java/com/augustopugliano/cypher/service/JwtService.java:108`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
 | C02 | `src/main/java/com/augustopugliano/cypher/controller/JwksController.java:28`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
-| C03 | `src/main/java/com/augustopugliano/cypher/service/LoginService.java:60`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
+| C03 | `src/main/java/com/augustopugliano/cypher/service/LoginService.java:63`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
 | C04 | `src/main/java/com/augustopugliano/cypher/service/RateLimitService.java:22`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
-| C05 | `src/main/java/com/augustopugliano/cypher/service/UserService.java:31`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
+| C05 | `src/main/java/com/augustopugliano/cypher/service/UserService.java:50`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
 | C05 | `src/main/java/com/augustopugliano/cypher/config/RequestBoundsFilter.java:14`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
-| C06 | `src/main/java/com/augustopugliano/cypher/service/RefreshTokenService.java:69`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
-| C07 | `src/main/java/com/augustopugliano/cypher/service/LlmExplanationService.java:30`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
-| C09 | `src/main/java/com/augustopugliano/cypher/service/AnomalyDetectionService.java:58`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
+| C06 | `src/main/java/com/augustopugliano/cypher/service/RefreshTokenService.java:84`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
+| C07 | `src/main/java/com/augustopugliano/cypher/service/LlmExplanationService.java:32`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
+| C09 | `src/main/java/com/augustopugliano/cypher/service/AnomalyDetectionService.java:59`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
 | C12 | `src/main/java/com/augustopugliano/cypher/config/SecurityConfig.java:26`; corresponding named tests in `src/test/java/com/augustopugliano/cypher/` |
